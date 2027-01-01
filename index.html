@@ -41,7 +41,11 @@ body{transition:background-color 1s}
 #quest{background:#ffffff14;border-radius:18px;padding:18px;margin-top:8px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#card{display:block;width:100%;max-width:440px;aspect-ratio:4/5;margin:0 auto;border-radius:26px;box-shadow:0 20px 50px #000a;animation:flip .9s cubic-bezier(.2,1.2,.4,1)}
+#tilt{position:relative;max-width:420px;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 20px 50px #000a;touch-action:pan-y;animation:flip .9s cubic-bezier(.2,1.2,.4,1);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s}
+#card{display:block;width:100%;aspect-ratio:2/3}
+#tilt::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.38;background:linear-gradient(115deg,#0000 32%,#ff5a8a 41%,#ffe45c 47%,#6dffb0 52%,#5cc8ff 57%,#c07bff 63%,#0000 72%) var(--hx,0%) 0/300% 100%;animation:holo 5s infinite ease-in-out}
+#tilt.on::after{animation:none}
+@keyframes holo{0%,15%{background-position:100% 0}85%,100%{background-position:0% 0}}
 @keyframes flip{from{transform:perspective(900px) rotateY(180deg) scale(.5);opacity:0}}
 #btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 26px}
 #btns button{padding:13px 24px;border-radius:99px;font-weight:700;background:#ffffff22}
@@ -68,7 +72,7 @@ h3{margin:0;font-size:1.05rem;color:#ffdf70}
 <ol id="slots" aria-label="Deine Bärchen"></ol>
 <p id="say" aria-live="polite"></p>
 <div id="pick"></div>
-<section id="result" hidden><p id="from" hidden>Diese Karte wurde mit dir geteilt.</p><img id="card" alt="Deine Orakel-Karte"><div class="sr"><p id="badge"></p><h2 tabindex="-1"></h2><p id="combo"></p></div>
+<section id="result" hidden><p id="from" hidden>Diese Karte wurde mit dir geteilt.</p><div id="tilt"><img id="card" alt="Deine Orakel-Karte"></div><div class="sr"><p id="badge"></p><h2 tabindex="-1"></h2><p id="combo"></p></div>
 <div id="btns"><button id="share">Karte teilen</button><button id="save">Bild speichern</button></div><div id="texts"></div><div id="quest"><h3>Dein Auftrag vom Orakel</h3><p></p></div><button id="again">Neue Runde</button></section>
 <canvas id="fx" aria-hidden="true"></canvas>
 </main>
@@ -91,6 +95,9 @@ ho:"Ein Abenteuer kommt, und es macht richtig Spaß.",hg:"Aus einer verrückten 
 og:"Du hast die Idee und den Mut dazu. Leg los.",oa:"Du wächst gerade über dich hinaus.",ow:"Du bleibst ganz ruhig, wenn es darauf ankommt. Das ist deine Superkraft.",
 ga:"Aus einer kleinen Idee wird etwas Großes.",gw:"Wenn es still wird, kommt dir der beste Gedanke.",aw:"Du musst dich nicht beeilen. Es wächst genau im richtigen Tempo."};
 const Q={r:"Schreib heute jemandem, den du magst, etwas Nettes.",h:"Mach heute eine Sache, nur weil sie Spaß macht.",o:"Trau dich heute eine Sache, die du schon länger vorhast.",g:"Schreib deine nächste Idee sofort auf, auch wenn sie verrückt klingt.",a:"Mach heute einen kleinen Schritt bei etwas, das dir wichtig ist.",w:"Nimm dir heute zehn Minuten nur für dich."};
+// Kurzfassung für die Karte: 1, 2, ab 3 Bärchen
+const S={r:["Jemand denkt an dich","Eine Verbindung wird tiefer","Du bist von Liebe umgeben"],h:["Eine kleine Freude kommt","Du wirst richtig lachen","Eine helle Zeit beginnt"],o:["Es wird leichter als gedacht","Du hast mehr Kraft, als du denkst","Du bist bereit für Großes"],g:["Ein guter Einfall kommt","Du findest eine klare Antwort","Aus deiner Idee wird etwas"],a:["Du erntest erste Früchte","Du bist schon weit gekommen","Deine Geduld zahlt sich aus"],w:["Ein stiller Moment tut dir gut","Du kannst durchatmen","Du bist genau richtig hier"]};
+const STARS={"2111":2,"221":2,"311":3,"11111":3,"32":4,"41":4,"5":5};
 const BG={r:"#3d1420",h:"#42201d",o:"#40270f",g:"#3b330f",a:"#22330f",w:"#37342a"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let d,busy,msg,ac,link,file,cardUrl;
@@ -109,7 +116,7 @@ $("slots").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;d.s
 function show(){document.body.classList.remove("think");
 const n={};d.forEach(k=>n[k]=(n[k]||0)+1);const s=Object.keys(n).sort((a,b)=>n[b]-n[a]),v=s.map(k=>n[k]).join("");
 const [badge,title]={
-"5":["★ Legendär: Fünfling ★",`${C[s[0]][1]} hoch fünf`],
+"5":["Legendär: Fünfling",`${C[s[0]][1]} hoch fünf`],
 "41":["Mega-Kombi: Vierling",T[s[0]]],
 "32":["Full House",`${C[s[0]][1]} trifft ${C[s[1]]?.[1]}`],
 "311":["Drilling",T[s[0]]],
@@ -123,7 +130,7 @@ $("texts").innerHTML=s.map((k,i)=>`<article style="animation-delay:${.3+i*.25}s"
 const q=$("quest");q.style.animationDelay=.3+s.length*.25+"s";q.querySelector("p").textContent=Q[s[0]]+" Und danach darfst du deine Bärchen essen.";
 msg=`Mein Gummibärchen-Orakel: ${title}. Und was ziehst du?`;link=location.href.split("#")[0]+"#"+d.join("");
 document.body.style.background=`radial-gradient(circle at 50% 0,${BG[s[0]]},#1d1e21 85%) #1d1e21`;
-$("say").hidden=$("intro").hidden=$("top").hidden=$("slots").hidden=$("pick").hidden=true;makeCard(s[0],badge,title,$("combo").textContent);$("result").hidden=false;h.focus({preventScroll:true});scrollTo(0,0);
+$("say").hidden=$("intro").hidden=$("top").hidden=$("slots").hidden=$("pick").hidden=true;makeCard(s,n,STARS[v],badge,title,$("combo").textContent);$("result").hidden=false;h.focus({preventScroll:true});scrollTo(0,0);
 [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4));if(!calm)rain(v=="5"?160:v=="11111"||v=="41"?110:60)}
 let raf;
 function rain(m){const c=$("fx"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;cancelAnimationFrame(raf);
@@ -136,35 +143,44 @@ function gummy(x,k,cx,cy,h,rot){const z=h/84,c=getComputedStyle(document.querySe
 x.save();x.translate(cx,cy);x.rotate(rot);x.scale(z,z);x.translate(-30,-42);
 const E=(a,b,w,v,t=0)=>{const q=new Path2D();q.ellipse(a,b,w,v,t,0,7);return q},B=new Path2D();
 [[17,11,8,8],[43,11,8,8],[30,22,18,18],[13,46,9,7],[47,46,9,7],[16,72,12,10],[44,72,12,10],[30,54,19,23]].forEach(e=>B.addPath(E(...e)));
-x.shadowColor=c;x.shadowBlur=55;x.fillStyle=c;x.fill(B);x.shadowBlur=0;
+x.shadowColor=c;x.shadowBlur=h>100?55:12;x.fillStyle=c;x.fill(B);x.shadowBlur=0;
 const g=x.createRadialGradient(22,24,4,30,46,50);g.addColorStop(0,"#ffffff85");g.addColorStop(.45,"#ffffff00");g.addColorStop(1,"#00000070");x.fillStyle=g;x.fill(B);
 x.fillStyle="#0003";[[30,56,11,13],[30,28,6,4]].forEach(e=>x.fill(E(...e)));x.fillStyle="#0008";x.fill(E(23,20,2.4,2.8));x.fill(E(37,20,2.4,2.8));
 x.fillStyle="#fffb";[[19,12,5,2.2,-.6],[11,43,4,1.8,-.2],[12,68,5,2.3,-.2],[41,68,5,2.3,-.2],[25,50,2.4,5,.2]].forEach(e=>x.fill(E(...e)));x.restore()}
-function makeCard(k,badge,title,text){const c=document.createElement("canvas"),W=c.width=1080,H=c.height=1350,x=c.getContext("2d");
+function makeCard(s,n,stars,badge,title,text){const k=s[0];const c=document.createElement("canvas"),W=c.width=1080,H=c.height=1620,x=c.getContext("2d");
 const col=getComputedStyle(document.querySelector("#pick ."+k)).color,font=(w,z)=>x.font=`${w} ${z}px ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif`;
 x.fillStyle=BG[k];x.fillRect(0,0,W,H);
-x.save();x.translate(540,520);x.fillStyle=col;x.globalAlpha=.13;const bunt=new Set(d).size==5;if(bunt)x.globalAlpha=.3;for(let i=0;i<18;i++){if(bunt)x.fillStyle=getComputedStyle(document.querySelector("#pick ."+K[i%6])).color;x.rotate(Math.PI/9);x.beginPath();x.moveTo(0,0);x.lineTo(1400,-120);x.lineTo(1400,120);x.fill()}x.restore();
-let g=x.createRadialGradient(540,520,40,540,520,720);g.addColorStop(0,col);g.addColorStop(1,"#0000");x.globalAlpha=.5;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
-g=x.createLinearGradient(0,650,0,H);g.addColorStop(0,"#0000");g.addColorStop(.35,"#000a");g.addColorStop(1,"#000c");x.fillStyle=g;x.fillRect(0,0,W,H);
+x.save();x.translate(540,440);x.fillStyle=col;x.globalAlpha=.13;const bunt=new Set(d).size==5;if(bunt)x.globalAlpha=.3;for(let i=0;i<18;i++){if(bunt)x.fillStyle=getComputedStyle(document.querySelector("#pick ."+K[i%6])).color;x.rotate(Math.PI/9);x.beginPath();x.moveTo(0,0);x.lineTo(1400,-120);x.lineTo(1400,120);x.fill()}x.restore();
+let g=x.createRadialGradient(540,440,40,540,440,720);g.addColorStop(0,col);g.addColorStop(1,"#0000");x.globalAlpha=.5;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
+g=x.createLinearGradient(0,560,0,H);g.addColorStop(0,"#0000");g.addColorStop(.35,"#000a");g.addColorStop(1,"#000c");x.fillStyle=g;x.fillRect(0,0,W,H);
+const star=(a,b,R,q=.45,m=5)=>{x.beginPath();for(let i=0;i<m*2;i++){const t=i*Math.PI/m-Math.PI/2,w=i%2?R*q:R;x.lineTo(a+Math.cos(t)*w,b+Math.sin(t)*w)}x.closePath();x.fill()};
+for(let i=0;i<70;i++){x.globalAlpha=.25+Math.random()*.6;x.fillStyle=i%3?"#fff":col;star(80+Math.random()*920,80+Math.random()*560,3+Math.random()*(i%7?7:20),.18,4)}x.globalAlpha=1;
 const gold=x.createLinearGradient(0,0,W,H);["#b27f14","#ffe88a","#c4931d","#fff0a8","#b27f14"].forEach((q,i)=>gold.addColorStop(i/4,q));
 const box=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
 x.strokeStyle=gold;x.lineWidth=14;box(30,30,W-60,H-60,56);x.stroke();x.lineWidth=3;box(54,54,W-108,H-108,38);x.stroke();
-x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";font(800,54);x.fillText("Gummibärchen-Orakel",540,138);
-d.forEach((b,i)=>{const o=i-2;gummy(x,b,540+o*178,480+o*o*26,o?270:330,o*.13)});
-font(800,44);const bw=x.measureText(badge).width+90;x.fillStyle=gold;box(540-bw/2,712,bw,84,42);x.fill();x.fillStyle="#2b2100";x.fillText(badge,540,756);
+x.fillStyle=gold;[[54,54],[W-54,54],[54,H-54],[W-54,H-54]].forEach(q=>star(...q,34,.35,4));x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";font(800,54);x.fillText("Gummibärchen-Orakel",540,128);
+d.forEach((b,i)=>{const o=i-2;gummy(x,b,540+o*178,408+o*o*26,o?270:330,o*.13)});
+font(800,44);const bw=x.measureText(badge).width+90;x.fillStyle=gold;box(540-bw/2,636,bw,84,42);x.fill();x.fillStyle="#2b2100";x.fillText(badge,540,680);x.fillStyle=gold;for(let i=0;i<stars;i++)star(540+(i-(stars-1)/2)*58,764,25);
 const wrap=(t,w)=>{const L=[""];t.split(" ").forEach(q=>{const n=(L[L.length-1]+" "+q).trim();x.measureText(n).width>w&&L[L.length-1]?L.push(q):L[L.length-1]=n});return L};
 x.fillStyle="#fff";let z=76,L;do{font(800,z);L=wrap(title,880);z-=4}while(L.length>2);
-let y=L.length>1?876:914;L.forEach(t=>{x.fillText(t,540,y);y+=84});
-y+=14;x.fillStyle="#fff6dc";z=43;let M;do{font(500,z);M=wrap(text,860);z-=2}while(y+(M.length-1)*56>1150&&z>28);M.forEach(t=>{x.fillText(t,540,y);y+=56});
-font(700,35);x.fillStyle="#ffdf70";x.fillText("Und was ziehst du?",540,1212);font(500,31);x.fillStyle="#fffd";x.fillText("scharfzahn.github.io/GummiOrakel",540,1258);
+let y=850;L.forEach(t=>{x.fillText(t,540,y);y+=80});
+x.fillStyle="#fff6dc";z=41;let M;do{font(500,z);M=wrap(text,860);z-=2}while(M.length>2&&z>32);M.forEach(t=>{x.fillText(t,540,y);y+=52});
+// Zusammenfassung: eine Zeile pro Farbe, mittig im freien Platz
+const rh=s.length>4?70:78,bh=s.length*rh+36,by=(y-20+1462)/2-bh/2;x.fillStyle="#ffffff17";box(96,by,W-192,bh,34);x.fill();
+s.forEach((q,i)=>{const Y=by+18+rh*(i+.5);gummy(x,q,146,Y,rh-16,0);x.textAlign="left";
+x.fillStyle="#ffdf70";font(800,36);x.fillText((n[q]>1?n[q]+"× ":"")+C[q][1],190,Y);
+x.fillStyle="#fff";font(500,34);x.fillText(S[q][Math.min(n[q],3)-1],410,Y,550)});x.textAlign="center";
+font(700,35);x.fillStyle="#ffdf70";x.fillText("Und was ziehst du?",540,1492);font(500,31);x.fillStyle="#fffd";x.fillText("scharfzahn.github.io/GummiOrakel",540,1536);
 file=null;$("card").style.visibility="hidden";$("card").onload=()=>$("card").style.visibility="";const mine=d;c.toBlob(b=>{if(d!==mine)return;file=new File([b],"gummi-orakel.png",{type:"image/png"});if(cardUrl)URL.revokeObjectURL(cardUrl);$("card").src=cardUrl=URL.createObjectURL(b)},"image/png");
-$("card").alt=`Orakel-Karte: ${d.map(b=>F[b]).join(", ")}. ${badge}. ${title}. ${text}`}
+$("card").alt=`Orakel-Karte: ${d.map(b=>F[b]).join(", ")}. ${badge}. ${title}. ${text} ${s.map(q=>C[q][1]+": "+S[q][Math.min(n[q],3)-1]).join(". ")}.`}
 function note(i,t,old){$(i).textContent=t;setTimeout(()=>$(i).textContent=old,2200)}
 $("save").onclick=()=>{if(!file)return;const a=document.createElement("a");a.href=cardUrl;a.download=file.name;a.click();note("save","Gespeichert!","Bild speichern")};
 $("share").onclick=async()=>{const text=msg+" "+link;try{
 if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text});
 else if(navigator.share)await navigator.share({text:msg,url:link});
 else{await navigator.clipboard.writeText(text);note("share","Link kopiert!","Karte teilen")}}catch(e){if(e.name!="AbortError")note("share","Nimm „Bild speichern“","Karte teilen")}};
+const tl=$("tilt");tl.onpointermove=e=>{if(calm)return;const b=tl.getBoundingClientRect(),a=(e.clientX-b.left)/b.width,c=(e.clientY-b.top)/b.height;tl.classList.add("on");tl.style.setProperty("--ry",(a-.5)*22+"deg");tl.style.setProperty("--rx",(.5-c)*16+"deg");tl.style.setProperty("--hx",100-a*100+"%")};
+tl.onpointerleave=tl.onpointercancel=()=>{tl.classList.remove("on");["--rx","--ry","--hx"].forEach(q=>tl.style.removeProperty(q))};
 function open_(){const m=/^#([rhogaw]{5})$/.exec(location.hash);if(!m)return;start();d=[...m[1]];busy=true;show();$("from").hidden=false;$("again").textContent="Selbst ziehen"}
 addEventListener("hashchange",open_);
 $("again").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);$("again").textContent="Neue Runde";start();scrollTo(0,0);$("pick").firstChild.focus({preventScroll:true})};
