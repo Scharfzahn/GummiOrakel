@@ -16,35 +16,37 @@
 @font-face{font-family:Bagel;src:url(assets/bagel.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(assets/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#4a4d53,#26282c 70%) #26282c;color:#fbf6e9;font:18px/1.55 Nunito,system-ui,sans-serif}
-#play{max-width:560px;margin:auto;padding:28px 20px 48px;text-align:center}
+body{margin:0;min-height:100vh;background:#fff4d9;color:#430a1a;font:18px/1.55 Nunito,system-ui,sans-serif}
+body.play{background:radial-gradient(circle at 50% 300px,#ffe36b,#ffc61a 620px,#f9b70a) #ffc61a}
+#play{max-width:560px;margin:auto;padding:70px 20px 56px;text-align:center}
 h1,h2,h3{font-family:Bagel,Nunito,sans-serif;font-weight:400;text-wrap:balance}
-#top{font-size:clamp(2rem,9vw,2.9rem);line-height:1.05;margin:14px 0 8px}
+#top{font-size:clamp(2rem,9vw,2.9rem);line-height:1.05;margin:0 0 8px;color:#d9182f}
 p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #430a1a;outline-offset:3px}
 img{display:block;width:100%;height:auto}
 .r{color:#d0163c}.h{color:#ff5a48}.o{color:#ff8a14}.g{color:#ffd21f}.a{color:#7fae1c}.w{color:#f3e8bd}
-body{transition:background-color .3s}
 #pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-#pick button{background:#ffffff12;border-radius:18px;padding:14px 6px 10px;transition:transform .12s,background .2s}
+#pick button{background:#fff4d9;border-radius:20px;padding:14px 6px 10px;font-weight:700;box-shadow:inset 0 -4px 0 #ecd9a6,0 6px 14px #7a3a0022;transition:transform .12s}
 #pick button:active{transform:scale(.9)}
-#pick img{width:62px;margin:0 auto 6px;filter:drop-shadow(0 0 12px currentColor)}
+#pick img{width:62px;margin:0 auto 6px}
 #pick span{display:block;font-size:.95rem;line-height:1.2}
-#pick small{display:block;opacity:.8}
+#pick small{display:block;font-weight:600;opacity:.8}
 #slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:26px 0 14px;padding:0;list-style:none}
-#slots li{aspect-ratio:3/4;border:2px dashed #ffffff50;border-radius:14px;display:grid;place-items:center;padding:7px}
-#slots li.full{border-color:transparent;background:#ffffff14}
+#slots li{aspect-ratio:3/4;border:2px dashed #430a1a55;border-radius:14px;display:grid;place-items:center;padding:7px}
+#slots li.full{border-color:transparent;background:#fff4d9}
 #slots button{background:none;padding:0;width:100%}
-#slots img{filter:drop-shadow(0 0 9px currentColor);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#slots img{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translateY(-110px) rotate(-50deg) scale(.4);opacity:0}}
 .think #slots li{animation:wob .45s infinite alternate ease-in-out}
 .think #slots li:nth-child(even){animation-delay:-.45s}
 @keyframes wob{from{transform:translateY(7px) rotate(-7deg)}to{transform:translateY(-9px) rotate(7deg)}}
-#texts article,#quest{animation:up .6s both}
+#texts article{animation:up .6s both}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
-#all{animation:up .6s .3s both;border:2px solid #ffdf70;border-radius:18px;padding:18px;margin:8px 0 14px;font-size:1.1rem}
-#quest{background:#ffffff14;border-radius:18px;padding:18px;margin-top:8px}
+.box,#texts{background:#fff4d9;border-radius:26px;padding:24px 20px;margin:0 0 18px;font-weight:600;box-shadow:0 10px 26px #7a3a0022;animation:up .6s .3s both}
+.box h3{color:#d9182f;font-size:1.6rem;line-height:1.1;margin:0 0 8px}
+#duoBox{animation:pop .7s;margin-bottom:24px}#all p{font-size:1.1rem}
+.box .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tilt{position:relative;max-width:420px;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 20px 50px #000a;touch-action:pan-y;animation:flip .9s cubic-bezier(.2,1.2,.4,1);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s}
@@ -54,25 +56,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes holo{0%,15%{background-position:100% 0}85%,100%{background-position:0% 0}}
 @keyframes flip{from{transform:perspective(900px) rotateY(180deg) scale(.5);opacity:0}}
 #btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 26px}
-#btns button{padding:13px 24px;border-radius:99px;font-weight:700;background:#ffffff22}
-#btns #share{background:#ffd21f;color:#2b2100}
 #from{margin-bottom:16px}
 #say{min-height:3.2em}
 #result h2{font-size:1.6rem;line-height:1.25;margin:4px 0 18px}
-article{display:grid;grid-template-columns:44px 1fr;gap:16px;text-align:left;padding:16px 0;border-top:1px solid #ffffff2e}
-h3{margin:0;font-size:1.05rem;color:#ffdf70}
-#again{margin-top:20px;background:#ffd21f;color:#2b2100;font-weight:700;padding:13px 26px;border-radius:99px}
+article{display:grid;grid-template-columns:44px 1fr;gap:16px;text-align:left;padding:16px 0;border-top:2px solid #430a1a1a}
+article:first-child{border:0;padding-top:0}article:last-child{padding-bottom:0}
+h3{margin:0;font-size:1.15rem;color:#b01024}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#home{display:inline-block;color:inherit;opacity:.8;text-decoration:none;padding:8px 14px;font-weight:700}
-#again,#btns button,#all,#quest{font-weight:600}
 /* Startseite */
-body.home{background:#fff4d9;color:#430a1a}
 #land{overflow-x:clip}
 #land h2{font-size:clamp(2.3rem,8.5vw,4.6rem);line-height:1;margin:0 0 .5em}
-.cta{display:inline-block;background:#d9182f;color:#fff;font:400 1.35rem Bagel,Nunito,sans-serif;text-decoration:none;padding:17px 34px 19px;border-radius:99px;box-shadow:inset 0 3px 0 #ff7a86,inset 0 -5px 0 #a30d22,0 12px 24px #7a3a0055;transition:transform .15s}
-.cta:hover{transform:translateY(-3px)}.cta:active{transform:scale(.95)}
-.cta:focus-visible,#home:focus-visible{outline:3px solid #430a1a;outline-offset:4px}
+.cta,.alt{border:0;cursor:pointer;display:inline-block;background:#d9182f;color:#fff;font:400 1.35rem Bagel,Nunito,sans-serif;text-decoration:none;padding:17px 34px 19px;border-radius:99px;box-shadow:inset 0 3px 0 #ff7a86,inset 0 -5px 0 #a30d22,0 12px 24px #7a3a0055;transition:transform .15s}
+.alt{background:#fff4d9;color:#b01024;box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #e6cf95,0 12px 24px #7a3a0033}
+.cta:hover,.alt:hover{transform:translateY(-3px)}.cta:active,.alt:active{transform:scale(.95)}
+#play .cta,#play .alt{font-size:1.12rem;padding:13px 24px 15px}
 #hero{position:relative;height:100svh;min-height:600px;max-height:1100px;background:radial-gradient(circle at 50% 34%,#ffe36b,#ffc61a 58%,#f5a800);text-align:center;overflow:hidden;touch-action:pan-y}
 #hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hero div{position:relative;padding:clamp(34px,7svh,80px) 20px 0;pointer-events:none}
@@ -105,33 +103,31 @@ body.home{background:#fff4d9;color:#430a1a}
 #end .cta{background:#ffc61a;color:#430a1a;box-shadow:inset 0 3px 0 #fff0a8,inset 0 -5px 0 #d08f00,0 12px 24px #0004}
 #end .cta:focus-visible{outline-color:#fff}
 #end p{margin-top:70px;font-weight:600;font-size:.95rem}
-#wipe{position:fixed;inset:0;background:#26282c;z-index:9;pointer-events:none;clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+#wipe{position:fixed;inset:0;background:#d9182f;z-index:9;pointer-events:none;clip-path:circle(0 at var(--x,50%) var(--y,50%))}
 #wipe.go{clip-path:circle(150vmax at var(--x) var(--y));transition:clip-path .55s ease-in}
 #wipe.out{opacity:0;transition:opacity .3s}
 @media(min-width:760px){#how ol{grid-template-columns:repeat(3,1fr)}#cols{grid-template-columns:repeat(3,1fr)}#cols div{min-height:360px;padding:30px}#rare{grid-template-columns:1fr 1fr}}
 /* Album, zu zweit, Bärchen des Tages */
-#nav{display:flex;justify-content:space-between;align-items:center;margin:-8px -6px 0}
-#nav a,#nav button,#alb>a{color:inherit;background:none;opacity:.85;text-decoration:none;padding:10px;font-weight:700;font-size:1rem}
-#hero a.top{position:absolute;top:12px;right:12px;z-index:2;color:#430a1a;background:#fff8;text-decoration:none;font-weight:800;font-size:1rem;padding:7px 16px;border-radius:99px}
+#nav{position:absolute;z-index:3;top:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;padding:0 10px}
+#nav a,#nav button{color:#430a1a;background:#fff4d9cc;text-decoration:none;font:800 .95rem/1.3 Nunito,system-ui,sans-serif;padding:8px 13px;border-radius:99px;white-space:nowrap}
+#nav a[aria-current]{background:#430a1a;color:#fff4d9}
+.home #nav a:not([aria-current]),.home #nav button{box-shadow:0 0 0 2px #430a1a14}
 #hero div{padding-top:clamp(66px,9svh,90px)}
-#note{margin:0 0 16px;font-weight:700}#note a{color:#ffdf70}
-#duoBtn{display:block;margin:22px auto 0;background:#ffffff22;font-weight:700;padding:13px 26px;border-radius:99px}
-#duoBox{background:#fff4d9;color:#430a1a;border-radius:26px;padding:24px 18px;margin:0 0 30px;animation:pop .7s}
-#duoBox h3{color:#d9182f;font-size:2rem;line-height:1.05;margin:0 0 14px}
+#note{margin:0 0 16px;font-weight:700}#note a{color:#b01024}
+#duoBox h3{font-size:2rem;margin:0 0 14px}
 #duoBox p{margin:12px 0 0;font-weight:600}
-#duoBox button{margin-top:18px;background:#d9182f;color:#fff;font-weight:700;padding:12px 24px;border-radius:99px}
 .row{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800}
 .row span{width:5.2em;text-align:left}.row img{width:38px}.row img.hit{filter:drop-shadow(0 0 5px #d9182f) drop-shadow(0 0 2px #d9182f)}
-#day{background:#430a1a;color:#fff4d9;transition:background-color .6s,color .6s}
+#day{background:#f9d9a0;transition:background-color .6s}
 #day .sec{display:grid;gap:24px;align-items:center;justify-items:center;text-align:center}
 #dayBtn{background:none;padding:0;width:min(46vw,210px);transition:transform .2s}#dayBtn:hover{transform:rotate(-4deg) scale(1.05)}
-#dayBtn img{filter:brightness(0) invert(.9) opacity(.35);transition:filter .6s}
+#dayBtn img{filter:brightness(0) opacity(.2);transition:filter .6s}
 #day.open #dayBtn img{filter:drop-shadow(0 10px 16px #0006);animation:pop .7s}
 #dayTxt{font-size:1.25rem;font-weight:700;max-width:22em;min-height:4.6em}
 #two{display:grid;gap:30px;align-items:center}
 #two p{font-size:1.15rem;font-weight:600;margin:0 0 26px;max-width:28em}
 #two>div:last-child{display:flex;justify-content:center}#two img{width:min(40%,190px)}#two img:first-child{transform:rotate(-8deg);margin-right:-12px}#two img:last-child{transform:rotate(8deg) scaleX(-1)}
-#alb{max-width:1000px;margin:auto;padding:20px 20px 70px}
+#alb{max-width:1000px;margin:auto;padding:70px 20px 70px}
 #alb h1{font-size:clamp(2.6rem,11vw,4.6rem);line-height:1;color:#d9182f;margin:18px 0 10px}
 #alb h2{font-size:1.5rem;margin:38px 0 12px}
 #bar{height:18px;border-radius:99px;background:#430a1a1f;overflow:hidden;margin:16px 0 10px}#bar i{display:block;height:100%;border-radius:99px;background:#d9182f}
@@ -141,13 +137,13 @@ body.home{background:#fff4d9;color:#430a1a}
 .slot.no img{filter:brightness(0) opacity(.16)}
 .slot.yes{background:#ffc61a;border:0;box-shadow:inset 0 -4px 0 #e0a000}
 .slot.yes:hover{transform:translateY(-3px)}
-#alb a:focus-visible,#nav a:focus-visible,.top:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media(min-width:760px){#day .sec{grid-template-columns:1fr 1.4fr;text-align:left;justify-items:start}#dayBtn{justify-self:center}#two{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body class="home">
+<nav id="nav"><a href="#">Start</a><a href="#album">Album</a><a href="#duo">Zu zweit</a><button id="snd"></button></nav>
 <main id="land">
-<section id="hero"><a class="top" href="#album">Mein Album</a><canvas id="pile" aria-hidden="true"></canvas><div><h1>Gummibärchen-<span>Orakel</span></h1><p>Zieh fünf Bärchen aus deiner Tüte. Sie verraten dir, was Gutes auf dich wartet.</p><a class="cta" href="#los">Orakel befragen</a></div></section>
+<section id="hero"><canvas id="pile" aria-hidden="true"></canvas><div><h1>Gummibärchen-<span>Orakel</span></h1><p>Zieh fünf Bärchen aus deiner Tüte. Sie verraten dir, was Gutes auf dich wartet.</p><a class="cta" href="#los">Orakel befragen</a></div></section>
 <p class="ribbon">Nur gute Sachen drin!</p>
 <section id="how" class="sec"><h2>Echte Bärchen, echte Botschaft</h2><ol>
 <li><b>Ziehen</b>Augen zu und fünf Bärchen aus deiner Tüte holen.</li>
@@ -163,14 +159,13 @@ body.home{background:#fff4d9;color:#430a1a}
 <main id="alb" hidden></main>
 <div id="wipe" aria-hidden="true"></div>
 <main id="play" hidden>
-<nav id="nav"><a id="home" href="#">← Startseite</a><a href="#album">Album</a><button id="snd"></button></nav>
 <h1 id="top">Zieh fünf Bärchen</h1>
 <p id="intro">Greif in deine Tüte, ohne hinzuschauen. Dann tipp die Farben an.</p>
 <ol id="slots" aria-label="Deine Bärchen"></ol>
 <p id="say" aria-live="polite"></p>
 <div id="pick"></div>
-<section id="result" hidden><p id="from" hidden>Diese Karte wurde mit dir geteilt.</p><div id="duoBox" hidden></div><p id="note" hidden></p><div id="tilt"><img id="card" alt="Deine Orakel-Karte"></div><div class="sr"><p id="badge"></p><h2 tabindex="-1"></h2><p id="combo"></p></div>
-<div id="btns"><button id="share">Karte teilen</button><button id="save">Bild speichern</button></div><div id="texts"></div><div id="all"><h3>Alles zusammen</h3><p></p></div><div id="quest"><h3>Dein Auftrag vom Orakel</h3><p></p></div><button id="duoBtn"></button><button id="again">Neue Runde</button></section>
+<section id="result" hidden><p id="from" hidden>Diese Karte wurde mit dir geteilt.</p><div id="duoBox" class="box" hidden></div><p id="note" hidden></p><div id="tilt"><img id="card" alt="Deine Orakel-Karte"></div><div class="sr"><p id="badge"></p><h2 tabindex="-1"></h2><p id="combo"></p></div>
+<div id="btns"><button id="share" class="cta">Karte teilen</button><button id="save" class="alt">Bild speichern</button></div><div id="texts"></div><div id="all" class="box"><h3>Alles zusammen</h3><p></p></div><div id="quest" class="box"><h3>Dein Auftrag vom Orakel</h3><p></p></div><div id="ask" class="box"><h3>Passt ihr zusammen?</h3><p></p><div class="btns"><button id="duoBtn" class="alt"></button><button id="invite" class="cta">Freund einladen</button></div></div><button id="again" class="cta">Neue Runde</button></section>
 <canvas id="fx" aria-hidden="true"></canvas>
 </main>
 <script>
@@ -256,7 +251,7 @@ const N=[392,440,523,587,659];
 $("pick").innerHTML=K.map(k=>`<button data-k="${k}">${bear(k)}<span>${F[k]}</span><small>${C[k][0]}</small></button>`).join("");
 function draw(pop){$("slots").innerHTML=[0,1,2,3,4].map(i=>d[i]?`<li class="full"><button data-i="${i}" ${busy?"disabled":""} aria-label="${F[d[i]]} wieder entfernen">${bear(d[i])}</button></li>`:"<li></li>").join("");
 if(!pop||d.length)[...$("slots").querySelectorAll("img")].forEach((x,i)=>{if(!pop||i<d.length-1)x.style.animation="none"})}
-function start(){d=[];busy=false;document.body.style.background="";draw();const p2=two&&partner;$("top").textContent=p2?"Person 2 zieht":two?"Person 1 zieht":partner?"Jetzt bist du dran":"Zieh fünf Bärchen";
+function start(){d=[];busy=false;draw();const p2=two&&partner;$("top").textContent=p2?"Person 2 zieht":two?"Person 1 zieht":partner?"Jetzt bist du dran":"Zieh fünf Bärchen";
 $("say").textContent=p2||two?"Welche Farbe hat das erste Bärchen?":"Welche Farbe hat dein erstes Bärchen?";$("duoBox").hidden=$("note").hidden=true;
 $("say").hidden=$("pick").hidden=$("intro").hidden=$("top").hidden=$("slots").hidden=false;$("from").hidden=true;$("result").hidden=true}
 $("pick").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;const k=b.dataset.k;d.push(k);busy=d.length==5;
@@ -283,7 +278,6 @@ if(own){const[neu,anz]=keep();$("note").innerHTML=(neu?"Neu in deinem Album!":"D
 duo();$("texts").innerHTML=s.map((k,i)=>`<article style="animation-delay:${.3+i*.25}s">${bear(k)}<div><h3>${n[k]>1?n[k]+" × ":""}${C[k][0]}: ${C[k][1]}</h3><p>${C[k][2][Math.min(n[k],3)-1]}</p></div></article>`).join("");
 const q=$("quest");q.style.animationDelay=.3+s.length*.25+"s";q.querySelector("p").textContent=Q[s[0]]+" Und danach darfst du deine Bärchen essen.";
 msg=`Mein Gummibärchen-Orakel: ${title}. Und was ziehst du?`;link=location.href.split("#")[0]+"#"+d.join("");
-document.body.style.background=`radial-gradient(circle at 50% 0,${BG[s[0]]},#1d1e21 85%) #1d1e21`;
 $("say").hidden=$("intro").hidden=$("top").hidden=$("slots").hidden=$("pick").hidden=true;makeCard(s,n,STARS[v],badge,title,$("combo").textContent);$("result").hidden=false;h.focus({preventScroll:true});scrollTo(0,0);
 [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4));if(!calm)rain(v=="5"?160:v=="11111"||v=="41"?110:60)}
 function rain(m){const c=$("fx"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;cancelAnimationFrame(raf);
@@ -340,33 +334,36 @@ function album(){let a;try{a=JSON.parse(mem("gummi-album"))}catch(e){}const m={}
 const c={};K.forEach(k=>c[k]=+(a&&a.c&&a.c[k])||0);return{m,c}}
 function keep(){const a=album(),k=mix(d),neu=!a.m[k];a.m[k]=d.join("");d.forEach(q=>a.c[q]++);mem("gummi-album",JSON.stringify(a));return[neu,Object.keys(a.m).length]}
 function drawAlbum(){const a=album(),n=Object.keys(a.m).length,sum=K.reduce((t,k)=>t+a.c[k],0),fav=[...K].sort((x,y)=>a.c[y]-a.c[x])[0];
-$("alb").innerHTML=`<a href="#">← Startseite</a><h1>Dein Album</h1><p>${n?`Du hast <b>${n} von 62</b> Botschaften gefunden. Am häufigsten gezogen: ${C[fav][0]} (${a.c[fav]} von ${sum} Bärchen).`:"Noch ist es leer. Mit jeder Ziehung sammelst du eine Botschaft."}</p><div id="bar"><i style="width:${n/62*100}%"></i></div><p><a class="cta" style="margin-top:14px" href="#los">${n?"Weiter sammeln":"Erste Botschaft ziehen"}</a></p>`+
+$("alb").innerHTML=`<h1>Dein Album</h1><p>${n?`Du hast <b>${n} von 62</b> Botschaften gefunden. Am häufigsten gezogen: ${C[fav][0]} (${a.c[fav]} von ${sum} Bärchen).`:"Noch ist es leer. Mit jeder Ziehung sammelst du eine Botschaft."}</p><div id="bar"><i style="width:${n/62*100}%"></i></div><p><a class="cta" style="margin-top:14px" href="#los">${n?"Weiter sammeln":"Erste Botschaft ziehen"}</a></p>`+
 [1,2,3,4,5].map(z=>{const l=Object.keys(P).filter(k=>k.length==z),f=l.filter(k=>a.m[k]).length;return`<h2>${["Eine Farbe","Zwei Farben","Drei Farben","Vier Farben","Fünf Farben"][z-1]} (${f} von ${l.length})</h2><div class="grid">`+l.map(k=>{const b=`<div>${[...k].map(bear).join("")}</div>`,t=[...k].map(q=>C[q][1]).join(", ");return a.m[k]?`<a class="slot yes" href="#${a.m[k]}">${b}${t}</a>`:`<div class="slot no">${b}Noch offen</div>`}).join("")+"</div>"}).join("")}
 // ---------- Zu zweit ----------
 const DUO=["Ihr ergänzt euch perfekt","Der Funke ist da","Ein starkes Team","Auf einer Wellenlänge","Fast wie Zwillinge","Gummi-Zwillinge!"];
 const DO={r:"Sagt euch heute, was ihr aneinander mögt.",h:"Macht zusammen etwas richtig Albernes.",o:"Probiert zusammen etwas aus, das ihr beide noch nie gemacht habt.",g:"Denkt euch zusammen einen verrückten Plan aus.",a:"Lernt zusammen etwas Neues und feuert euch an.",w:"Macht es euch zusammen gemütlich, ganz ohne Plan."};
 const und=l=>l.length>1?l.slice(0,-1).join(", ")+" und "+l[l.length-1]:l[0];
-function duo(){const b=$("duoBox");b.hidden=!partner;$("duoBtn").hidden=!!partner;if(!partner)return;const cnt=x=>K.map(k=>x.filter(q=>q==k).length),A=cnt(partner),Z=cnt(d),both=K.map((k,i)=>Math.min(A[i],Z[i])),m=both.reduce((x,y)=>x+y),co=K.filter((k,i)=>both[i]),all=K.filter((k,i)=>A[i]+Z[i]);
+function duo(){const b=$("duoBox");b.hidden=!partner;$("ask").hidden=!!partner;if(!partner)return;const cnt=x=>K.map(k=>x.filter(q=>q==k).length),A=cnt(partner),Z=cnt(d),both=K.map((k,i)=>Math.min(A[i],Z[i])),m=both.reduce((x,y)=>x+y),co=K.filter((k,i)=>both[i]),all=K.filter((k,i)=>A[i]+Z[i]);
 const only=(X,Y)=>K.filter((k,i)=>X[i]&&!Y[i]).map(k=>C[k][1]),o1=only(A,Z),o2=only(Z,A),[n1,n2]=two?["Person 1","Person 2"]:["Karte 1","Karte 2"];
 const best=(co.length?co:all).slice().sort((x,y)=>A[K.indexOf(y)]+Z[K.indexOf(y)]-A[K.indexOf(x)]-Z[K.indexOf(x)])[0];
 const row=(n,x)=>`<div class="row"><span>${n}</span>${x.map(k=>bear(k).replace('class="',`class="${co.includes(k)?"hit ":""}`)).join("")}</div>`;
-b.innerHTML=`<h3>${DUO[m]}</h3>${row(n1,partner)}${row(n2,d)}<p>${co.length?`Euch verbindet ${und(co.map(k=>C[k][1]))}.`:"Ihr habt keine einzige Farbe gemeinsam. Genau deshalb habt ihr zusammen mehr."}${o1.length?` ${n1} bringt noch ${und(o1)} mit.`:""}${o2.length?` ${n2} bringt noch ${und(o2)} mit.`:""}${all.length==6?" Zusammen habt ihr alle sechs Farben. Mehr geht nicht!":""}</p><p><b>Euer Auftrag:</b> ${DO[best]}</p><button>Zusammen teilen</button>`;
+b.innerHTML=`<h3>${DUO[m]}</h3>${row(n1,partner)}${row(n2,d)}<p>${co.length?`Euch verbindet ${und(co.map(k=>C[k][1]))}.`:"Ihr habt keine einzige Farbe gemeinsam. Genau deshalb habt ihr zusammen mehr."}${o1.length?` ${n1} bringt noch ${und(o1)} mit.`:""}${o2.length?` ${n2} bringt noch ${und(o2)} mit.`:""}${all.length==6?" Zusammen habt ihr alle sechs Farben. Mehr geht nicht!":""}</p><p><b>Euer Auftrag:</b> ${DO[best]}</p><div class="btns"><button class="cta">Zusammen teilen</button></div>`;
 const t=`Unser Gummibärchen-Orakel: ${DUO[m]}`,u=location.href.split("#")[0]+"#"+partner.join("")+"-"+d.join("");
 b.querySelector("button").onclick=async e=>{const q=e.target;try{if(navigator.share)await navigator.share({text:t,url:u});else{await navigator.clipboard.writeText(t+" "+u);q.textContent="Link kopiert!"}}catch(x){if(x.name!="AbortError")q.textContent="Geht hier leider nicht"}}}
+const asks=()=>{const v=viewing&&$("duoBtn").textContent=="Dazu ziehen";$("invite").hidden=v;$("duoBtn").className=v?"cta":"alt";$("ask").querySelector("p").textContent=v?"Zieh deine eigenen fünf Bärchen dazu, dann verrät es euch das Orakel.":"Zieht gleich hier zu zweit oder schick einen Link. Dein Freund zieht dann einfach aus der Ferne dazu."};
+$("invite").onclick=async()=>{const text="Ich habe das Gummibärchen-Orakel gefragt. Zieh fünf Bärchen dazu und schau, ob wir zusammenpassen!";try{if(navigator.share)await navigator.share({text,url:link});else{await navigator.clipboard.writeText(text+" "+link);note("invite","Link kopiert!","Freund einladen")}}catch(e){if(e.name!="AbortError")note("invite","Geht hier leider nicht","Freund einladen")}};
 $("duoBtn").onclick=()=>{partner=[...d];two=!viewing;viewing=false;history.replaceState(null,"","#los");$("again").textContent="Neue Runde";start();scrollTo(0,0)};
 let viewing=false;
 const sndT=()=>{$("snd").textContent=mute?"Ton aus":"Ton an";$("snd").setAttribute("aria-pressed",!mute)};sndT();
 $("snd").onclick=()=>{mute=!mute;mem("gummi-ton",mute?"aus":"an");sndT();tone(587)};
 // Adresse: leer = Startseite, #los = ziehen, #duo = zu zweit, #album, #rhoga = Karte, #rhoga-ggwga = zwei Karten
 function open_(){const h=location.hash.slice(1),m=/^([rhogaw]{5})(?:-([rhogaw]{5}))?$/.exec(h),al=h=="album",play=!!m||h=="los"||h=="duo";
-document.body.classList.toggle("home",!play);$("land").hidden=play||al;$("play").hidden=!play;$("alb").hidden=!al;cancelAnimationFrame(raf);$("fx").getContext("2d").clearRect(0,0,9999,9999);
-document.querySelector("meta[name=theme-color]").content=play?"#26282c":al?"#fff4d9":"#ffc61a";
-clearTimeout(timer);document.body.classList.remove("think");partner=null;own=viewing=false;two=h=="duo";$("again").textContent="Neue Runde";$("duoBtn").textContent="Zweite Person zieht dazu";start();scrollTo(0,0);if(al)drawAlbum();
-if(m){viewing=true;const mine=Object.values(album().m).includes(h);d=[...(m[2]||m[1])];if(m[2])partner=[...m[1]];busy=true;show();$("from").textContent=mine?"Aus deinem Album":m[2]?"Dieses Ergebnis wurde mit dir geteilt.":"Diese Karte wurde mit dir geteilt.";$("from").hidden=false;$("again").textContent=mine?"Neue Runde":"Selbst ziehen";$("duoBtn").textContent=mine?"Zweite Person zieht dazu":"Dazu ziehen: Passt ihr zusammen?"}
-if(!play&&!al)pile.wake()}
+document.body.className=play?"play":"home";document.querySelectorAll("#nav a").forEach(a=>{const t=a.getAttribute("href").slice(1);t==(h=="duo"||h=="album"?h:play?"-":"")?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});$("land").hidden=play||al;$("play").hidden=!play;$("alb").hidden=!al;cancelAnimationFrame(raf);$("fx").getContext("2d").clearRect(0,0,9999,9999);
+document.querySelector("meta[name=theme-color]").content=al?"#fff4d9":"#ffc61a";
+clearTimeout(timer);document.body.classList.remove("think");partner=null;own=viewing=false;two=h=="duo";$("again").textContent="Neue Runde";$("duoBtn").textContent="Hier zu zweit";start();scrollTo(0,0);if(al)drawAlbum();
+if(m){viewing=true;const mine=Object.values(album().m).includes(h);d=[...(m[2]||m[1])];if(m[2])partner=[...m[1]];busy=true;show();$("from").textContent=mine?"Aus deinem Album":m[2]?"Dieses Ergebnis wurde mit dir geteilt.":"Diese Karte wurde mit dir geteilt.";$("from").hidden=false;$("again").textContent=mine?"Neue Runde":"Selbst ziehen";$("duoBtn").textContent=mine?"Hier zu zweit":"Dazu ziehen"}
+asks();if(!play&&!al)pile.wake()}
 addEventListener("hashchange",open_);
-$("again").onclick=()=>{partner=null;viewing=false;$("duoBtn").textContent="Zweite Person zieht dazu";history.replaceState(null,"",two?"#duo":"#los");$("again").textContent="Neue Runde";start();scrollTo(0,0);$("pick").firstChild.focus({preventScroll:true})};
+$("again").onclick=()=>{partner=null;viewing=false;$("duoBtn").textContent="Hier zu zweit";asks();history.replaceState(null,"",two?"#duo":"#los");$("again").textContent="Neue Runde";start();scrollTo(0,0);$("pick").firstChild.focus({preventScroll:true})};
 // ---------- Startseite ----------
+const TINT={r:"#f2809a",h:"#ffb0a3",o:"#ffc27a",g:"#ffeb8a",a:"#c9e07c",w:"#fffdf2"};
 const DAY={r:["Ruf heute jemanden an, den du vermisst.","Jemand ist froh, dass es dich gibt. Heute ganz besonders.","Ein liebes Wort von dir macht heute einen großen Unterschied.","Heute ist ein guter Tag, um Danke zu sagen.","Umarm heute jemanden, den du gern hast."],
 h:["Heute steckt irgendwo ein Lachen für dich drin. Halt die Augen offen.","Mach heute dein Lieblingslied an, und zwar laut.","Heute darfst du albern sein.","Gönn dir heute etwas Kleines, das dich freut.","Erzähl heute jemandem deinen besten Witz."],
 o:["Sag heute Ja zu etwas, bei dem du sonst zögerst.","Stell heute die Frage, die du dich bisher nicht getraut hast.","Heute zählt der erste Schritt, auch wenn er klein ist.","Du schaffst das, was heute ansteht.","Probier heute etwas aus, das du noch nie gegessen, gehört oder gemacht hast."],
@@ -374,12 +371,12 @@ g:["Schreib heute drei Ideen auf. Eine davon ist richtig gut.","Geh heute einen 
 a:["Üb heute zehn Minuten etwas, das du besser können willst.","Schau heute mal zurück: Vor einem Jahr konntest du weniger.","Was du heute lernst, hilft dir schon bald.","Ein Fehler heute ist nur ein Schritt nach vorn.","Mach heute eine Sache fertig, die schon lange wartet."],
 w:["Leg heute das Handy mal eine Stunde weg. Nach dem Orakel natürlich.","Trink etwas Warmes und schau aus dem Fenster.","Heute muss nicht alles perfekt sein.","Atme einmal tief durch. Genau so.","Geh heute etwas früher ins Bett. Morgen wird gut."]};
 const now=new Date(),di=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)*7%30,dk="rgwoha"[di%6];
-$("dayBtn").innerHTML=bear(dk);$("dayBtn").onclick=()=>{const e=$("day");if(e.className)return;e.className="open";e.style.background=BG[dk];$("dayTxt").textContent=`${C[dk][0]}, also ${C[dk][1]}: ${DAY[dk][di/6|0]}`;$("dayBtn").setAttribute("aria-label",C[dk][0]);[523,659,784].forEach((f,i)=>tone(f,i*.1,.3))};
+$("dayBtn").innerHTML=bear(dk);$("dayBtn").onclick=()=>{const e=$("day");if(e.className)return;e.className="open";e.style.background=TINT[dk];$("dayTxt").textContent=`${C[dk][0]}, also ${C[dk][1]}: ${DAY[dk][di/6|0]}`;$("dayBtn").setAttribute("aria-label",C[dk][0]);[523,659,784].forEach((f,i)=>tone(f,i*.1,.3))};
 $("twoB").innerHTML=bear("h")+bear("g");
 const TX={r:"Jemand denkt an dich.",h:"Gleich wird gelacht.",o:"Du traust dich.",g:"Dir fällt was ein.",a:"Du wirst immer besser.",w:"Einfach mal durchatmen."};
-$("cols").innerHTML=K.map(k=>`<div style="background:${k=="r"?"#f2809a":k=="h"?"#ffb0a3":k=="o"?"#ffc27a":k=="g"?"#ffeb8a":k=="a"?"#c9e07c":"#fffdf2"}"><p>${C[k][0]}</p><h3>${C[k][1]}</h3><p>${TX[k]}</p>${bear(k)}</div>`).join("");
+$("cols").innerHTML=K.map(k=>`<div style="background:${TINT[k]}"><p>${C[k][0]}</p><h3>${C[k][1]}</h3><p>${TX[k]}</p>${bear(k)}</div>`).join("");
 $("odds").innerHTML=[["Fünfling",5,"1.296"],["Vierling",4,"52"],["Full House",4,"26"],["Regenbogen",3,"11"],["Drilling",3,"6"],["Doppel-Paar",2,"4"],["Glückspaar",2,"2"]].map(([a,b,c])=>`<div><dt>${a}<span aria-label="${b} Sterne">${"★".repeat(b)}</span></dt><dd>etwa 1 von ${c}</dd></div>`).join("");
-document.querySelectorAll(".cta").forEach(a=>a.onclick=e=>{if(calm||e.metaKey||e.ctrlKey)return;e.preventDefault();const w=$("wipe"),b=a.getBoundingClientRect();
+document.querySelectorAll("a.cta").forEach(a=>a.onclick=e=>{if(calm||e.metaKey||e.ctrlKey)return;e.preventDefault();const w=$("wipe"),b=a.getBoundingClientRect();
 w.style.setProperty("--x",b.left+b.width/2+"px");w.style.setProperty("--y",b.top+b.height/2+"px");w.getBoundingClientRect();w.className="go";
 setTimeout(()=>{location.hash=a.hash;w.classList.add("out");setTimeout(()=>w.className="",320)},560)});
 // Bärchenhaufen: Kreise mit Schwerkraft, die sich gegenseitig wegschieben
