@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gummibärchen-Orakel</title>
-<meta name="description" content="Zieh fünf Gummibärchen. Es kommt nur Gutes dabei heraus.">
+<meta name="description" content="Zieh fünf echte Gummibärchen und tipp die Farben an. Es kommt nur Gutes dabei heraus.">
 <meta name="theme-color" content="#26282c">
 <style>
 *{box-sizing:border-box}
@@ -16,16 +16,29 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 svg{display:block;width:100%;height:auto}
 .r{color:#d0163c}.h{color:#ff5a48}.o{color:#ff8a14}.g{color:#ffd21f}.a{color:#7fae1c}.w{color:#f3e8bd}
-#bag{display:block;width:min(270px,76vw);margin:24px auto 0;padding:0;border-radius:14px;overflow:hidden;background:linear-gradient(100deg,#a97a12,#f0c948 30%,#c4931d 60%,#e9bd3a);box-shadow:0 18px 34px #0008;transition:transform .15s}
-#bag:active{transform:scale(.97) rotate(-1deg)}
-#bag b{display:block;background:#d9281a;color:#fff;padding:11px;border-block:4px solid #fff;margin-top:22px}
-#pile{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:12px 14px;background:#3b2a1c}
-#foot{display:block;height:26px}
+body{transition:background-color 1s}
+#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+#pick button{background:#ffffff12;border-radius:18px;padding:14px 6px 10px;transition:transform .12s,background .2s}
+#pick button:active{transform:scale(.9)}
+#pick svg{width:58px;margin:0 auto 6px;filter:drop-shadow(0 0 12px currentColor)}
+#pick span{display:block;font-size:.95rem;line-height:1.2}
+#pick small{display:block;opacity:.8}
 #slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:26px 0 14px;padding:0;list-style:none}
 #slots li{aspect-ratio:3/4;border:2px dashed #ffffff50;border-radius:14px;display:grid;place-items:center;padding:7px}
 #slots li.full{border-color:transparent;background:#ffffff14}
-#slots svg{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#slots button{background:none;padding:0;width:100%}
+#slots svg{filter:drop-shadow(0 0 9px currentColor);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translateY(-110px) rotate(-50deg) scale(.4);opacity:0}}
+.think #slots li{animation:wob .45s infinite alternate ease-in-out}
+.think #slots li:nth-child(even){animation-delay:-.45s}
+@keyframes wob{from{transform:translateY(7px) rotate(-7deg)}to{transform:translateY(-9px) rotate(7deg)}}
+#badge{display:inline-block;background:linear-gradient(100deg,#c4931d,#ffe88a 45%,#d9a520);color:#2b2100;font-weight:800;padding:6px 18px;border-radius:99px;margin:6px 0 10px;animation:pop .7s}
+#combo{margin-bottom:22px}
+#texts article,#quest{animation:up .6s both}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}
+#quest{background:#ffffff14;border-radius:18px;padding:18px;margin-top:8px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#share{margin:20px 8px 0;background:#ffffff22;font-weight:700;padding:13px 26px;border-radius:99px}
 #say{min-height:3.2em}
 #result h2{font-size:1.6rem;line-height:1.25;margin:4px 0 18px}
 article{display:grid;grid-template-columns:44px 1fr;gap:16px;text-align:left;padding:16px 0;border-top:1px solid #ffffff2e}
@@ -43,11 +56,12 @@ h3{margin:0;font-size:1.05rem;color:#ffdf70}
 </symbol></svg>
 <main>
 <h1>Gummibärchen-Orakel</h1>
-<p>Zieh fünf Bärchen. Es sind nur gute Sachen drin.</p>
-<button id="bag"><b>Bärchen ziehen</b><span id="pile" aria-hidden="true"></span><span id="foot"></span></button>
-<ol id="slots" aria-label="Gezogene Bärchen"></ol>
+<p id="intro">Zieh fünf Bärchen aus deiner Tüte, ohne hinzuschauen. Dann tipp ihre Farben an.</p>
+<ol id="slots" aria-label="Deine Bärchen"></ol>
 <p id="say" aria-live="polite"></p>
-<section id="result" hidden><h2 tabindex="-1"></h2><div id="texts"></div><button id="again">Noch mal ziehen</button></section>
+<div id="pick"></div>
+<section id="result" hidden><div id="badge"></div><h2 tabindex="-1"></h2><p id="combo"></p><div id="texts"></div><div id="quest"><h3>Dein Auftrag vom Orakel</h3><p></p></div><button id="share">Teilen</button><button id="again">Neue Runde</button></section>
+<canvas id="fx" aria-hidden="true"></canvas>
 </main>
 <script>
 // Je Farbe: Name, Thema, Text für 1, 2 und ab 3 gezogene Bärchen
@@ -58,21 +72,58 @@ o:["Orange","Mut",["Etwas, das du dich bisher nicht getraut hast, wird leichter,
 g:["Zitrone","Ideen",["Ein guter Einfall kommt, wenn du gerade nicht danach suchst.","Eine Frage, die dich länger beschäftigt, bekommt eine klare Antwort.","Dein Kopf ist voller guter Ideen. Eine davon wird etwas richtig Schönes."]],
 a:["Apfel","Wachsen",["Etwas, das du angefangen hast, trägt bald erste Früchte.","Du bist weiter gekommen, als es sich anfühlt. Das wird jetzt sichtbar.","Alles, woran du geduldig gearbeitet hast, geht auf. Du darfst stolz auf dich sein."]],
 w:["Ananas","Ruhe",["Ein stiller Moment wird dir richtig guttun.","Etwas, das dich beschäftigt hat, wird leichter. Du kannst durchatmen.","Es wird ruhig in dir, auf die gute Art. Du bist genau da richtig, wo du bist."]]};
-const K=Object.keys(C),$=i=>document.getElementById(i),pick=()=>K[Math.floor(Math.random()*K.length)];
+const K=Object.keys(C),$=i=>document.getElementById(i);
 const bear=k=>`<svg class="${k}" viewBox="0 0 60 84" aria-hidden="true"><use href="#bear"/></svg>`;
 const T={r:"Bei dir dreht sich alles um die Liebe",h:"Es wird eine fröhliche Zeit",o:"Jetzt ist deine Zeit für Mut",g:"In dir steckt eine große Idee",a:"Bei dir wächst etwas Gutes",w:"Du darfst zur Ruhe kommen"};
-let d;
-function start(){d=[];$("pile").innerHTML=Array.from({length:24},(_,i)=>bear(K[(i*5+(i/6|0))%6])).join("");
-$("slots").innerHTML="<li></li>".repeat(5);$("say").textContent="Tipp auf die Tüte.";$("say").hidden=$("bag").hidden=false;$("result").hidden=true}
-$("bag").onclick=()=>{if(d.length>4)return;const k=pick();d.push(k);
-const li=$("slots").children[d.length-1];li.className="full";li.innerHTML=bear(k)+"";li.setAttribute("aria-label",C[k][0]);
-const n=5-d.length;$("say").textContent=`${C[k][0]} steht für ${C[k][1]}. `+(n?`Noch ${n} ${n>1?"Bärchen":"letztes Bärchen"}.`.replace("Noch 1 letztes","Noch ein letztes"):"");
-if(!n)setTimeout(show,1300)};
-function show(){const n={};d.forEach(k=>n[k]=(n[k]||0)+1);const s=Object.keys(n).sort((a,b)=>n[b]-n[a]);
-const h=$("result").firstChild;h.textContent=s.length==5?"Von allem etwas: Bei dir kommt viel Gutes zusammen":n[s[0]]==n[s[1]]?`${C[s[0]][1]} und ${C[s[1]][1]} begleiten dich`:T[s[0]];
-$("texts").innerHTML=s.map(k=>`<article>${bear(k)}<div><h3>${n[k]>1?n[k]+" × ":""}${C[k][0]}: ${C[k][1]}</h3><p>${C[k][2][Math.min(n[k],3)-1]}</p></div></article>`).join("");
-$("bag").hidden=$("say").hidden=true;$("result").hidden=false;h.focus({preventScroll:true});scrollTo(0,0)}
-$("again").onclick=()=>{start();$("bag").focus()};
+const F={r:"Dunkelrot",h:"Hellrot",o:"Orange",g:"Gelb",a:"Grün",w:"Weiß"};
+// Kombi der zwei stärksten Farben (Schlüssel in der Reihenfolge von K)
+const P={rh:"Mit den richtigen Menschen wird es gerade richtig schön.",ro:"Sag, was du fühlst. Es kommt gut an.",rg:"Dir fällt etwas ein, das einen anderen Menschen sehr glücklich macht.",ra:"Eine Freundschaft wächst zu etwas ganz Festem heran.",rw:"Bei jemandem kannst du einfach du selbst sein.",
+ho:"Ein Abenteuer kommt, und es macht richtig Spaß.",hg:"Aus einer verrückten Idee wird ein richtig guter Tag.",ha:"Was du gerade lernst, macht dir bald richtig Freude.",hw:"Ein ganz entspannter Tag wird einer deiner besten.",
+og:"Du hast die Idee und den Mut dazu. Leg los.",oa:"Du wächst gerade über dich hinaus.",ow:"Du bleibst ganz ruhig, wenn es darauf ankommt. Das ist deine Superkraft.",
+ga:"Aus einer kleinen Idee wird etwas Großes.",gw:"Wenn es still wird, kommt dir der beste Gedanke.",aw:"Du musst dich nicht beeilen. Es wächst genau im richtigen Tempo."};
+const Q={r:"Schreib heute jemandem, den du magst, etwas Nettes.",h:"Mach heute eine Sache, nur weil sie Spaß macht.",o:"Trau dich heute eine Sache, die du schon länger vorhast.",g:"Schreib deine nächste Idee sofort auf, auch wenn sie verrückt klingt.",a:"Mach heute einen kleinen Schritt bei etwas, das dir wichtig ist.",w:"Nimm dir heute zehn Minuten nur für dich."};
+const BG={r:"#3d1420",h:"#42201d",o:"#40270f",g:"#3b330f",a:"#22330f",w:"#37342a"};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let d,busy,msg,ac;
+function tone(f,t=0,l=.18){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)}catch(e){}}
+const N=[392,440,523,587,659];
+$("pick").innerHTML=K.map(k=>`<button data-k="${k}">${bear(k)}<span>${F[k]}</span><small>${C[k][0]}</small></button>`).join("");
+function draw(pop){$("slots").innerHTML=[0,1,2,3,4].map(i=>d[i]?`<li class="full"><button data-i="${i}" ${busy?"disabled":""} aria-label="${F[d[i]]} wieder entfernen">${bear(d[i])}</button></li>`:"<li></li>").join("");
+if(!pop||d.length)[...$("slots").querySelectorAll("svg")].forEach((x,i)=>{if(!pop||i<d.length-1)x.style.animation="none"})}
+function start(){d=[];busy=false;document.body.style.background="";draw();$("say").textContent="Welche Farbe hat dein erstes Bärchen?";
+$("say").hidden=$("pick").hidden=$("intro").hidden=false;$("result").hidden=true}
+$("pick").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;const k=b.dataset.k;d.push(k);busy=d.length==5;
+tone(N[d.length-1]);if(navigator.vibrate)navigator.vibrate(20);draw(true);
+const n=5-d.length;$("say").textContent=n?`${C[k][0]} steht für ${C[k][1]}. Noch ${n}. Vertippt? Tipp oben auf das Bärchen.`:"Das Orakel schaut ganz genau hin …";
+if(busy){$("pick").hidden=true;document.body.classList.add("think");setTimeout(show,calm?300:2200)}};
+$("slots").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;d.splice(+b.dataset.i,1);draw();$("say").textContent=`Entfernt. Noch ${5-d.length}.`};
+function show(){document.body.classList.remove("think");
+const n={};d.forEach(k=>n[k]=(n[k]||0)+1);const s=Object.keys(n).sort((a,b)=>n[b]-n[a]),v=s.map(k=>n[k]).join("");
+const [badge,title]={
+"5":["★ Legendär: Fünfling ★",`${C[s[0]][1]} hoch fünf`],
+"41":["Mega-Kombi: Vierling",T[s[0]]],
+"32":["Full House",`${C[s[0]][1]} trifft ${C[s[1]]?.[1]}`],
+"311":["Drilling",T[s[0]]],
+"221":["Doppel-Paar",`${C[s[0]][1]} und ${C[s[1]]?.[1]} begleiten dich`],
+"2111":["Glückspaar",T[s[0]]],
+"11111":["Regenbogen","Von allem etwas: Bei dir kommt viel Gutes zusammen"]}[v];
+$("badge").textContent=badge;const h=$("result").querySelector("h2");h.textContent=title;
+const miss=K.find(k=>!n[k]);
+$("combo").textContent=v=="5"?"Fünfmal dieselbe Farbe! Stärker kann eine Botschaft nicht sein.":v=="11111"?`Fünf verschiedene Farben! Nur ${C[miss][0]} fehlt, und ${C[miss][1]} kommt ganz von allein dazu.`:P[K.filter(k=>k==s[0]||k==s[1]).join("")];
+$("texts").innerHTML=s.map((k,i)=>`<article style="animation-delay:${.3+i*.25}s">${bear(k)}<div><h3>${n[k]>1?n[k]+" × ":""}${C[k][0]}: ${C[k][1]}</h3><p>${C[k][2][Math.min(n[k],3)-1]}</p></div></article>`).join("");
+const q=$("quest");q.style.animationDelay=.3+s.length*.25+"s";q.querySelector("p").textContent=Q[s[0]]+" Und danach darfst du deine Bärchen essen.";
+msg=`Mein Gummibärchen-Orakel: ${badge}! ${title}. ${$("combo").textContent}`;
+document.body.style.background=`radial-gradient(circle at 50% 0,${BG[s[0]]},#1d1e21 85%) #1d1e21`;
+$("say").hidden=$("intro").hidden=true;$("result").hidden=false;h.focus({preventScroll:true});scrollTo(0,0);
+[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4));if(!calm)rain(v=="5"?160:v=="11111"||v=="41"?110:60)}
+let raf;
+function rain(m){const c=$("fx"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;cancelAnimationFrame(raf);
+const col=d.map(k=>getComputedStyle(document.querySelector("#pick ."+k)).color);
+const b=Array.from({length:m},(_,i)=>({x:Math.random()*W,y:-30-Math.random()*H,v:3+Math.random()*4,a:Math.random()*6,w:(Math.random()-.5)*.15,s:5+Math.random()*6,c:col[i%5]}));
+(function f(){x.clearRect(0,0,W,H);let on=false;for(const p of b){p.y+=p.v;p.a+=p.w;if(p.y<H+40)on=true;x.save();x.translate(p.x+Math.sin(p.a)*8,p.y);x.rotate(p.a);x.fillStyle=p.c;x.beginPath();
+for(const [X,Y,R] of [[-.6,-1.9,.45],[.6,-1.9,.45],[0,-1.2,.9],[0,.3,1.1],[-.7,1.3,.55],[.7,1.3,.55]]){x.moveTo((X+R)*p.s,Y*p.s);x.arc(X*p.s,Y*p.s,R*p.s,0,7)}x.fill();x.restore()}if(on)raf=requestAnimationFrame(f)})()}
+$("share").onclick=async()=>{const url=location.href;try{if(navigator.share)await navigator.share({text:msg,url});else{await navigator.clipboard.writeText(msg+" "+url);$("share").textContent="Kopiert!";setTimeout(()=>$("share").textContent="Teilen",1800)}}catch(e){if(e.name!="AbortError")$("share").textContent="Geht hier leider nicht"}};
+$("again").onclick=()=>{start();scrollTo(0,0);$("pick").firstChild.focus({preventScroll:true})};
 start();
 </script>
 </body>
