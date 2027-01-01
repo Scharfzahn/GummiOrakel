@@ -38,6 +38,7 @@ body{transition:background-color 1s}
 @keyframes wob{from{transform:translateY(7px) rotate(-7deg)}to{transform:translateY(-9px) rotate(7deg)}}
 #texts article,#quest{animation:up .6s both}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
+#all{animation:up .6s .3s both;border:2px solid #ffdf70;border-radius:18px;padding:18px;margin:8px 0 14px;font-size:1.1rem}
 #quest{background:#ffffff14;border-radius:18px;padding:18px;margin-top:8px}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -73,7 +74,7 @@ h3{margin:0;font-size:1.05rem;color:#ffdf70}
 <p id="say" aria-live="polite"></p>
 <div id="pick"></div>
 <section id="result" hidden><p id="from" hidden>Diese Karte wurde mit dir geteilt.</p><div id="tilt"><img id="card" alt="Deine Orakel-Karte"></div><div class="sr"><p id="badge"></p><h2 tabindex="-1"></h2><p id="combo"></p></div>
-<div id="btns"><button id="share">Karte teilen</button><button id="save">Bild speichern</button></div><div id="texts"></div><div id="quest"><h3>Dein Auftrag vom Orakel</h3><p></p></div><button id="again">Neue Runde</button></section>
+<div id="btns"><button id="share">Karte teilen</button><button id="save">Bild speichern</button></div><div id="texts"></div><div id="all"><h3>Alles zusammen</h3><p></p></div><div id="quest"><h3>Dein Auftrag vom Orakel</h3><p></p></div><button id="again">Neue Runde</button></section>
 <canvas id="fx" aria-hidden="true"></canvas>
 </main>
 <script>
@@ -89,8 +90,56 @@ const K=Object.keys(C),$=i=>document.getElementById(i);
 const bear=k=>`<svg class="${k}" viewBox="0 0 60 84" aria-hidden="true"><use href="#bear"/></svg>`;
 const T={r:"Bei dir dreht sich alles um die Liebe",h:"Es wird eine fröhliche Zeit",o:"Jetzt ist deine Zeit für Mut",g:"In dir steckt eine große Idee",a:"Bei dir wächst etwas Gutes",w:"Du darfst zur Ruhe kommen"};
 const F={r:"Dunkelrot",h:"Hellrot",o:"Orange",g:"Gelb",a:"Grün",w:"Weiß"};
-// Kombi der zwei stärksten Farben (Schlüssel in der Reihenfolge von K)
-const P={rh:"Mit den richtigen Menschen wird es gerade richtig schön.",ro:"Sag, was du fühlst. Es kommt gut an.",rg:"Dir fällt etwas ein, das einen anderen Menschen sehr glücklich macht.",ra:"Eine Freundschaft wächst zu etwas ganz Festem heran.",rw:"Bei jemandem kannst du einfach du selbst sein.",
+// Eine Botschaft für jede Farbmischung (Schlüssel in der Reihenfolge von K)
+const P={
+r:"Alles an dir zieht gerade Liebe an. Gib sie weiter, und sie kommt doppelt zurück.",
+h:"Pure Freude! Du steckst damit alle an, die in deiner Nähe sind.",
+o:"So viel Mut auf einmal ist selten. Was du jetzt anfängst, kann richtig groß werden.",
+g:"Dein Kopf sprüht vor Ideen. Eine davon verändert etwas zum Guten.",
+a:"Alles an dir wächst gerade. Bald staunst du selbst, wie weit du gekommen bist.",
+w:"Tiefe Ruhe. Du musst nichts beweisen, du bist genau richtig.",
+rho:"Trau dich, auf jemanden zuzugehen. Daraus wird etwas Schönes, über das ihr noch lange lacht.",
+rhg:"Plan etwas für deine Lieblingsmenschen. Deine Idee macht allen Freude.",
+rha:"Eine Freundschaft wird mit jedem Lachen ein Stück fester.",
+rhw:"Ein gemütlicher Tag mit deinen Lieblingsmenschen wird schöner als jedes große Fest.",
+rog:"Du weißt, was du jemandem sagen willst. Trau dich, die richtigen Worte hast du schon.",
+roa:"Ein mutiges, ehrliches Wort lässt eine Freundschaft richtig wachsen.",
+row:"Du darfst ganz ruhig sagen, was du fühlst. Die richtigen Menschen hören dir zu.",
+rga:"Aus einer Idee, die du mit jemandem teilst, wächst etwas Gemeinsames.",
+rgw:"In einem ruhigen Gespräch mit jemandem, den du magst, wird dir etwas Wichtiges klar.",
+raw:"Gute Freundschaften brauchen keine Eile. Deine wachsen ganz in Ruhe weiter.",
+hog:"Deine verrückteste Idee ist die beste. Probier sie aus, das wird ein Riesenspaß.",
+hoa:"Du probierst etwas Neues, hast Spaß dabei und wirst schnell richtig gut.",
+how:"Du gehst ganz entspannt in ein Abenteuer und kommst mit einem Grinsen zurück.",
+hga:"Spiel mit deinen Ideen. Aus dem Spaß wird nach und nach etwas richtig Gutes.",
+hgw:"Mach Pause und hab Spaß. Die beste Idee kommt dann von ganz allein.",
+haw:"Freu dich in Ruhe über das, was du schon geschafft hast. Der Rest wächst weiter.",
+oga:"Du hast die Idee, den Mut und die Geduld. Dein Projekt wird etwas.",
+ogw:"Denk in Ruhe nach und hör auf dein Gefühl. Dann triffst du eine mutige, gute Entscheidung.",
+oaw:"Schritt für Schritt und ohne Stress kommst du weiter, als du dich bisher getraut hast.",
+gaw:"Gib deiner Idee Zeit. In aller Ruhe wird daraus etwas Großes.",
+rhog:"Hol deine Lieblingsmenschen dazu und trau dich an eine verrückte Idee. Das wird legendär.",
+rhoa:"Mit guten Freunden an deiner Seite traust du dich mehr, lachst mehr und wächst daran.",
+rhow:"Du darfst mutig sein und dich trotzdem geborgen fühlen. Schöne Tage mit lieben Menschen kommen.",
+rhga:"Eine gemeinsame Idee bringt euch zum Lachen und lässt eure Freundschaft wachsen.",
+rhgw:"An einem ruhigen Tag mit lieben Menschen entsteht die Idee für euren nächsten großen Spaß.",
+rhaw:"Du hast liebe Menschen, Grund zum Lachen und alle Zeit der Welt. So wächst Glück.",
+roga:"Du hast eine gute Idee und Menschen, die an dich glauben. Fang an, es wird wachsen.",
+rogw:"Hör in Ruhe auf dein Herz. Es kennt die Antwort schon, und du hast den Mut dafür.",
+roaw:"Du wirst mutiger, und die Menschen, die dich mögen, geben dir die Ruhe dafür.",
+rgaw:"Was du mit Liebe und Geduld machst, wird gut. Eine ruhige Idee zeigt dir den Weg.",
+hoga:"Hab Spaß, trau dich und probier alles aus. Aus deiner Idee wird mehr, als du glaubst.",
+hogw:"Erst durchatmen, dann loslegen. Deine Idee bringt dir ein fröhliches Abenteuer.",
+hoaw:"Du wächst gerade an neuen Dingen, ganz ohne Druck und mit richtig viel Spaß.",
+hgaw:"Lass deine Ideen in Ruhe reifen und hab Spaß dabei. Genau so wird es am besten.",
+ogaw:"Kluger Kopf, ruhige Hand, mutiges Herz. Was du dir vornimmst, wächst.",
+rhoga:"Mit lieben Menschen, guten Ideen und viel Mut wird eine fröhliche, große Sache daraus.",
+rhogw:"Du hast Herz, Humor, Mut und Köpfchen und bleibst dabei ganz entspannt. Besser geht es kaum.",
+rhoaw:"Du wirst gemocht, hast Spaß, traust dich und wächst, alles in deinem eigenen Tempo.",
+rhgaw:"Aus einem ruhigen, fröhlichen Moment mit lieben Menschen wächst eine wunderbare Idee.",
+rogaw:"Jemand glaubt an dich, deine Idee ist gut, und du bist bereit. Geh es mutig und in Ruhe an.",
+hogaw:"Deine Ideen wachsen, du traust dich und bleibst locker. Das wird eine richtig gute Zeit.",
+rh:"Mit den richtigen Menschen wird es gerade richtig schön.",ro:"Sag, was du fühlst. Es kommt gut an.",rg:"Dir fällt etwas ein, das einen anderen Menschen sehr glücklich macht.",ra:"Eine Freundschaft wächst zu etwas ganz Festem heran.",rw:"Bei jemandem kannst du einfach du selbst sein.",
 ho:"Ein Abenteuer kommt, und es macht richtig Spaß.",hg:"Aus einer verrückten Idee wird ein richtig guter Tag.",ha:"Was du gerade lernst, macht dir bald richtig Freude.",hw:"Ein ganz entspannter Tag wird einer deiner besten.",
 og:"Du hast die Idee und den Mut dazu. Leg los.",oa:"Du wächst gerade über dich hinaus.",ow:"Du bleibst ganz ruhig, wenn es darauf ankommt. Das ist deine Superkraft.",
 ga:"Aus einer kleinen Idee wird etwas Großes.",gw:"Wenn es still wird, kommt dir der beste Gedanke.",aw:"Du musst dich nicht beeilen. Es wächst genau im richtigen Tempo."};
@@ -124,8 +173,9 @@ const [badge,title]={
 "2111":["Glückspaar",T[s[0]]],
 "11111":["Regenbogen","Von allem das Beste"]}[v];
 $("badge").textContent=badge;const h=$("result").querySelector("h2");h.textContent=title;
-const miss=K.find(k=>!n[k]);
-$("combo").textContent=v=="5"?"Fünfmal dieselbe Farbe! Stärker kann eine Botschaft nicht sein.":v=="11111"?`Fünf verschiedene Farben! Nur ${C[miss][0]} fehlt, und ${C[miss][1]} kommt ganz von allein dazu.`:P[K.filter(k=>k==s[0]||k==s[1]).join("")];
+const all=P[K.filter(k=>n[k]).join("")],[A,B]=s.map(k=>C[k][1]);
+$("combo").textContent=all;
+$("all").querySelector("p").textContent=all+" "+{"5":"Fünfmal dieselbe Farbe: Stärker kann eine Botschaft nicht sein.","41":`${A} ist dabei so stark, dass alles andere mitgezogen wird.`,"32":`${A} gibt dabei den Ton an, und ${B} macht es noch stärker.`,"311":`Am stärksten ist dabei ${A}. Davon hast du gerade richtig viel.`,"221":`${A} und ${B} sind dabei gleich stark und helfen sich gegenseitig.`,"2111":`${A} ist dabei ein kleines bisschen stärker als der Rest.`,"11111":"Alle fünf sind genau gleich stark. Da passt einfach alles zusammen."}[v];
 $("texts").innerHTML=s.map((k,i)=>`<article style="animation-delay:${.3+i*.25}s">${bear(k)}<div><h3>${n[k]>1?n[k]+" × ":""}${C[k][0]}: ${C[k][1]}</h3><p>${C[k][2][Math.min(n[k],3)-1]}</p></div></article>`).join("");
 const q=$("quest");q.style.animationDelay=.3+s.length*.25+"s";q.querySelector("p").textContent=Q[s[0]]+" Und danach darfst du deine Bärchen essen.";
 msg=`Mein Gummibärchen-Orakel: ${title}. Und was ziehst du?`;link=location.href.split("#")[0]+"#"+d.join("");
