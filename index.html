@@ -309,7 +309,7 @@ setTimeout(()=>{location.hash="los";w.classList.add("out");setTimeout(()=>w.clas
 // Bärchenhaufen: Kreise mit Schwerkraft, die sich gegenseitig wegschieben
 const pile=(()=>{const c=$("pile"),x=c.getContext("2d"),hero=$("hero");let W=0,H=0,R,B=[],on=true,run=0,quiet=0;
 function size(){const w=hero.clientWidth,h=hero.clientHeight;if(!w||(w==W&&Math.abs(h-H)<90))return;W=w;H=h;const q=Math.min(devicePixelRatio||1,2);c.width=W*q;c.height=H*q;x.setTransform(q,0,0,q,0,0);
-R=Math.max(27,Math.min(54,W*.066));const n=Math.min(95,Math.round(W*H*.34/(R*R*3.3)));
+R=Math.max(27,Math.min(54,W*.066));const n=Math.min(95,Math.round(W*H*(W>H?.21:.34)/(R*R*3.3)));
 B=Array.from({length:n},(_,i)=>{const X=R+Math.random()*(W-2*R),Y=-R-i*R*1.1;return{x:X,y:Y,px:X,py:Y,a:Math.random()*6,w:0,k:K[i%6],r:R*(.9+Math.random()*.2)}})}
 function step(){let m=0;for(const b of B){let vx=(b.x-b.px)*.985,vy=(b.y-b.py)*.985+.55;const v=Math.hypot(vx,vy);if(v>26){vx*=26/v;vy*=26/v}b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy;b.hit=0}
 for(let t=0;t<7;t++){for(let i=0;i<B.length;i++){const a=B[i];for(let j=i+1;j<B.length;j++){const b=B[j],X=b.x-a.x,Y=b.y-a.y,s=a.r+b.r,q=X*X+Y*Y;if(q<s*s&&q>0){const l=Math.sqrt(q),f=(s-l)/l*.48;a.x-=X*f;a.y-=Y*f;b.x+=X*f;b.y+=Y*f;a.hit=b.hit=1}}
